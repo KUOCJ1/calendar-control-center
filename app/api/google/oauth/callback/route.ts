@@ -4,6 +4,18 @@ import { exchangeGoogleCode } from "@/lib/google";
 import { databaseConfigured, tokenEncryptionConfigured } from "@/lib/env";
 import { upsertGoogleAccount } from "@/lib/repository";
 
+function respond(request: NextRequest, body: Record<string, unknown>, status = 200) {
+  if (status < 400 && request.headers.get("accept")?.includes("text/html")) {
+    const response = NextResponse.redirect(new URL("/#members", request.url), 303);
+    response.cookies.delete("calendar_oauth_state");
+    return response;
+  }
+
+  const response = NextResponse.json(body, { status });
+  if (status < 400) response.cookies.delete("calendar_oauth_state");
+  return response;
+}
+
 export async function GET(request: NextRequest) {
   const url = new URL(request.url);
   const code = url.searchParams.get("code");
@@ -11,13 +23,14 @@ export async function GET(request: NextRequest) {
   const cookieState = request.cookies.get("calendar_oauth_state")?.value;
 
   if (!code || !state || state !== cookieState) {
-    return NextResponse.json({ ok: false, error: "Invalid OAuth callback state" }, { status: 400 });
+    return respond(request, { ok: false, error: "Invalid OAuth callback state" }, 400);
   }
 
   if (!tokenEncryptionConfigured()) {
-    return NextResponse.json(
+    return respond(
+      request,
       { ok: false, error: "TOKEN_ENCRYPTION_KEY is required before storing Google refresh tokens" },
-      { status: 503 }
+      503
     );
   }
 
@@ -31,7 +44,7 @@ export async function GET(request: NextRequest) {
       encryptedRefreshToken
     });
 
-    return NextResponse.json({
+    return respond(request, {
       ok: true,
       mode: "stored",
       profile,
@@ -43,7 +56,7 @@ export async function GET(request: NextRequest) {
     });
   }
 
-  return NextResponse.json({
+  return respond(request, {
     ok: true,
     mode: "preview-only",
     profile,

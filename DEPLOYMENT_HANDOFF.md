@@ -279,6 +279,8 @@ Then click:
 Connect Google Calendar
 ```
 
+After Google authorization, the browser should return to the dashboard member/calendar section.
+
 Connect CJ's Gmail first, then connect 22team or shared calendar accounts.
 
 ## 11. Cron
