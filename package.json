@@ -12,6 +12,7 @@
     "init:env": "node scripts/init-env.mjs",
     "preflight": "node scripts/preflight.mjs",
     "check:schema": "node scripts/validate-schema-order.mjs",
+    "check:repository-sql": "node scripts/validate-repository-sql.mjs",
     "check:production": "node scripts/production-check.mjs"
   },
   "dependencies": {

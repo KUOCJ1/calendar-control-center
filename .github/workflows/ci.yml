@@ -60,6 +60,9 @@ jobs:
       - name: Validate database schema order
         run: npm run check:schema
 
+      - name: Validate repository SQL safeguards
+        run: npm run check:repository-sql
+
       - name: Build
         run: npm run build
 

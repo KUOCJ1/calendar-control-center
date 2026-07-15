@@ -153,7 +153,20 @@ export async function replaceOpenConflicts(conflicts: Conflict[]) {
         event_ids,
         detected_at
       )
-      VALUES ($1, $2, $3, $4, $5, $6, $7::jsonb, $8::jsonb, $9)`,
+      VALUES ($1, $2, $3, $4, $5, $6, $7::jsonb, $8::jsonb, $9)
+      ON CONFLICT (id)
+      DO UPDATE SET
+        type = EXCLUDED.type,
+        severity = EXCLUDED.severity,
+        status = CASE
+          WHEN conflicts.status IN ('acknowledged', 'ignored', 'resolved') THEN conflicts.status
+          ELSE EXCLUDED.status
+        END,
+        title = EXCLUDED.title,
+        description = EXCLUDED.description,
+        affected_emails = EXCLUDED.affected_emails,
+        event_ids = EXCLUDED.event_ids,
+        detected_at = EXCLUDED.detected_at`,
       [
         conflict.id || randomUUID(),
         conflict.type,
