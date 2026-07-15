@@ -6,7 +6,6 @@ CREATE TABLE IF NOT EXISTS users (
   is_active BOOLEAN NOT NULL DEFAULT TRUE,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
-CREATE UNIQUE INDEX IF NOT EXISTS idx_google_accounts_email_unique ON google_accounts(email);
 
 CREATE TABLE IF NOT EXISTS google_accounts (
   id TEXT PRIMARY KEY,
@@ -83,6 +82,7 @@ CREATE TABLE IF NOT EXISTS notification_logs (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+CREATE UNIQUE INDEX IF NOT EXISTS idx_google_accounts_email_unique ON google_accounts(email);
 CREATE INDEX IF NOT EXISTS idx_google_accounts_user_id ON google_accounts(user_id);
 CREATE INDEX IF NOT EXISTS idx_calendars_google_account_id ON calendars(google_account_id);
 CREATE INDEX IF NOT EXISTS idx_events_calendar_id ON events(calendar_id);

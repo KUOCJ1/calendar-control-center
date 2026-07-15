@@ -57,6 +57,9 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
+      - name: Validate database schema order
+        run: npm run check:schema
+
       - name: Build
         run: npm run build
 
