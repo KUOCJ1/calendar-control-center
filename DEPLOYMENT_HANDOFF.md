@@ -246,6 +246,8 @@ Readiness:
 BASE_URL=https://calendar.rongrise.com ADMIN_USER=admin ADMIN_PASSWORD=<ADMIN_PASSWORD> sh scripts/smoke-test.sh
 ```
 
+This checks `/api/health`, authenticated `/api/readiness`, and authenticated `/api/sync/runs`.
+
 Full production check:
 
 ```bash

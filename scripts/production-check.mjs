@@ -74,8 +74,20 @@ if (adminUser && adminPassword) {
   } catch (error) {
     errors.push(`Readiness check failed: ${error.message}`);
   }
+
+  try {
+    const syncRuns = await requestJson("/api/sync/runs", `${adminUser}:${adminPassword}`);
+    console.log(`/api/sync/runs status: ${syncRuns.statusCode}`);
+    if (syncRuns.statusCode !== 200 || syncRuns.json?.ok !== true || !Array.isArray(syncRuns.json?.syncRuns)) {
+      errors.push(`/api/sync/runs did not return 200 with ok=true and syncRuns array`);
+    } else {
+      console.log(`Sync runs available: ${syncRuns.json.syncRuns.length}`);
+    }
+  } catch (error) {
+    errors.push(`Sync runs check failed: ${error.message}`);
+  }
 } else {
-  console.log("ADMIN_USER and ADMIN_PASSWORD are empty; skipping authenticated readiness check.");
+  console.log("ADMIN_USER and ADMIN_PASSWORD are empty; skipping authenticated checks.");
 }
 
 if (errors.length > 0) {
