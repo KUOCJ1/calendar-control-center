@@ -30,6 +30,17 @@ function calendarColor(id: string, calendars: Awaited<ReturnType<typeof getDashb
   return calendars.find((calendar) => calendar.id === id)?.color || "#64748b";
 }
 
+function tokenStatusLabel(status: Awaited<ReturnType<typeof getDashboardData>>["googleAccounts"][number]["tokenStatus"]) {
+  const labels = {
+    pending: "待授權",
+    authorized: "已授權",
+    missing_refresh_token: "需重新授權",
+    revoked: "已撤銷",
+    error: "異常"
+  };
+  return labels[status] || status;
+}
+
 export default async function Home() {
   const { calendars, conflicts, events, googleAccounts, members, notificationLogs, notificationRules } = await getDashboardData();
   const digest = buildDailyDigest(events, conflicts);
@@ -222,7 +233,7 @@ export default async function Home() {
                     <span>{account.calendarCount} 個 calendar · {account.lastSyncAt ? `上次同步 ${formatDay(account.lastSyncAt)} ${formatTime(account.lastSyncAt)}` : "尚未同步"}</span>
                   </div>
                   <span className={account.tokenStatus === "authorized" ? "status good" : "status warn"}>
-                    {account.tokenStatus === "authorized" ? "已授權" : account.tokenStatus}
+                    {tokenStatusLabel(account.tokenStatus)}
                   </span>
                 </div>
               ))}

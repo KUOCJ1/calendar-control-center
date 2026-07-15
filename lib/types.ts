@@ -51,7 +51,7 @@ export type Member = {
 export type GoogleAccountStatus = {
   id: string;
   email: string;
-  tokenStatus: "authorized" | "missing_refresh_token" | "revoked" | "error";
+  tokenStatus: "pending" | "authorized" | "missing_refresh_token" | "revoked" | "error";
   lastSyncAt?: string;
   calendarCount: number;
 };

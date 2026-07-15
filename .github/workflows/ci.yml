@@ -63,6 +63,9 @@ jobs:
       - name: Validate repository SQL safeguards
         run: npm run check:repository-sql
 
+      - name: Validate token status definitions
+        run: npm run check:token-status
+
       - name: Build
         run: npm run build
 
