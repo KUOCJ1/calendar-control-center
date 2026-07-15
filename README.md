@@ -111,10 +111,10 @@ SMTP_FROM="Calendar Control Center <your-gmail@gmail.com>"
 
 ```bash
 cd /opt/calendar-control-center
-npm run init:env
+sh scripts/deploy-vps.sh
 ```
 
-這會建立 `.env`，並自動產生：
+第一次執行會建立 `.env`，自動產生內部密鑰，然後停止：
 
 ```text
 ADMIN_PASSWORD=
@@ -138,16 +138,10 @@ SMTP_FROM="Calendar Control Center <your-gmail@gmail.com>"
 部署前檢查 `.env`：
 
 ```bash
-npm run preflight
+sh scripts/deploy-vps.sh
 ```
 
-這個檢查會擋下常見錯誤：placeholder 沒改、密碼太短、`APP_URL` 或 Google callback URL 不一致、Gmail SMTP 設定不合理。
-
-啟動：
-
-```bash
-docker compose up -d --build
-```
+補完 Google/Gmail 後再執行一次，會先跑 preflight，通過後才啟動 container。這個檢查會擋下常見錯誤：placeholder 沒改、密碼太短、`APP_URL` 或 Google callback URL 不一致、Gmail SMTP 設定不合理。
 
 Caddy 會讀取 `deploy/Caddyfile`，自動為 `calendar.rongrise.com` 申請 HTTPS，並反向代理到 `calendar-web:4174`。
 

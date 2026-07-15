@@ -98,7 +98,7 @@ Before deployment this will fail on `/api/health`, but DNS should resolve to `18
 
 ## 4. VPS Preparation
 
-On an Ubuntu VPS, install Git, Docker, Docker Compose v2, and open firewall ports:
+On an Ubuntu VPS, install Git, Docker, Docker Compose v2, unzip, and open firewall ports:
 
 ```bash
 sudo sh scripts/vps-bootstrap-ubuntu.sh
@@ -112,11 +112,11 @@ OpenSSH
 443/tcp
 ```
 
-If the project is not on the VPS yet, install these manually first:
+If the project is not on the VPS yet, install the minimum upload/unzip tools manually first:
 
 ```bash
 sudo apt-get update
-sudo apt-get install -y git ca-certificates curl
+sudo apt-get install -y git ca-certificates curl unzip
 ```
 
 Clone the repo:
@@ -132,13 +132,15 @@ If using the release zip fallback, skip cloning and use the unpacked `/opt/calen
 
 ## 5. Create Production Env
 
+The deploy script can run project npm scripts either with local `npm` or with the `node:24-alpine` Docker image. Node.js does not need to be installed directly on the VPS.
+
 Generate local secrets:
 
 ```bash
-npm run init:env
+sh scripts/deploy-vps.sh
 ```
 
-This creates `.env` and generates:
+On the first run, this creates `.env`, generates secrets, then stops. It generates:
 
 - ADMIN_PASSWORD
 - CRON_SECRET
@@ -159,10 +161,10 @@ SMTP_FROM="Calendar Control Center <your-gmail@gmail.com>"
 Run:
 
 ```bash
-npm run preflight
+sh scripts/deploy-vps.sh
 ```
 
-Do not continue until preflight passes.
+The second run performs preflight and deploys the containers. Do not continue until preflight passes.
 
 ## 6. Google OAuth
 
@@ -205,6 +207,13 @@ SMTP_FROM="Calendar Control Center <gmail-address>"
 On the VPS:
 
 ```bash
+sh scripts/deploy-vps.sh
+```
+
+Manual fallback:
+
+```bash
+npm run preflight
 docker compose up -d --build
 docker compose ps
 ```
