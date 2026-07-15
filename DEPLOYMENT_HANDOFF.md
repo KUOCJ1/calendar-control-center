@@ -1,0 +1,260 @@
+# Calendar Control Center Deployment Handoff
+
+This file is the operational checklist for publishing and deploying the V1 calendar app.
+
+## 1. Current Local State
+
+- Local project: `C:\Users\User\Documents\Codex\calendar-control-center`
+- Git branch: `main`
+- Initial commit: `312d612 Initial calendar control center`
+- Target GitHub repo: `https://github.com/KUOCJ1/calendar-control-center`
+- Target domain: `calendar.rongrise.com`
+- Target VPS IP: `187.77.142.66`
+
+## 2. Create GitHub Repo
+
+Create a new GitHub repository:
+
+```text
+Owner: KUOCJ1
+Repository name: calendar-control-center
+Visibility: private recommended
+Initialize with README: no
+Add .gitignore: no
+Add license: no
+```
+
+Then push from the project folder:
+
+```bash
+git remote add origin https://github.com/KUOCJ1/calendar-control-center.git
+git push -u origin main
+```
+
+After pushing, confirm GitHub Actions runs the CI workflow:
+
+```text
+.github/workflows/ci.yml
+```
+
+The workflow should pass:
+
+- npm ci
+- npm run preflight
+- npm run typecheck
+- npm run build
+- docker compose config
+- npm audit --audit-level=high
+
+## 3. DNS
+
+Create or update this DNS record:
+
+```text
+Type: A
+Name: calendar
+Value: 187.77.142.66
+TTL: default or 300
+```
+
+Verify from the project folder:
+
+```bash
+EXPECTED_IP=187.77.142.66 npm run check:production
+```
+
+Before deployment this will fail on `/api/health`, but DNS should resolve to `187.77.142.66`.
+
+## 4. VPS Preparation
+
+On the VPS, install:
+
+- Git
+- Docker
+- Docker Compose v2
+
+Open firewall ports:
+
+```text
+80/tcp
+443/tcp
+```
+
+Clone the repo:
+
+```bash
+mkdir -p /opt
+cd /opt
+git clone https://github.com/KUOCJ1/calendar-control-center.git
+cd calendar-control-center
+```
+
+## 5. Create Production Env
+
+Generate local secrets:
+
+```bash
+npm run init:env
+```
+
+This creates `.env` and generates:
+
+- ADMIN_PASSWORD
+- CRON_SECRET
+- POSTGRES_PASSWORD
+- DATABASE_URL
+- TOKEN_ENCRYPTION_KEY
+
+Then edit `.env` and fill:
+
+```text
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+SMTP_USER=
+SMTP_APP_PASSWORD=
+SMTP_FROM="Calendar Control Center <your-gmail@gmail.com>"
+```
+
+Run:
+
+```bash
+npm run preflight
+```
+
+Do not continue until preflight passes.
+
+## 6. Google OAuth
+
+In Google Cloud Console, create an OAuth client.
+
+Authorized redirect URI:
+
+```text
+https://calendar.rongrise.com/api/google/oauth/callback
+```
+
+Scopes:
+
+```text
+openid
+email
+profile
+https://www.googleapis.com/auth/calendar.readonly
+```
+
+V1 only needs read-only calendar access. Creating or modifying Google Calendar events is V2.
+
+## 7. Gmail SMTP
+
+Use Gmail App Password, not the Gmail login password.
+
+`.env` values:
+
+```text
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_SECURE=false
+SMTP_USER=<gmail-address>
+SMTP_APP_PASSWORD=<gmail-app-password>
+SMTP_FROM="Calendar Control Center <gmail-address>"
+```
+
+## 8. Deploy
+
+On the VPS:
+
+```bash
+docker compose up -d --build
+docker compose ps
+```
+
+Caddy should automatically issue HTTPS for `calendar.rongrise.com`.
+
+## 9. Post-Deploy Verification
+
+Health:
+
+```bash
+curl -fsS https://calendar.rongrise.com/api/health
+```
+
+Readiness:
+
+```bash
+BASE_URL=https://calendar.rongrise.com ADMIN_USER=admin ADMIN_PASSWORD=<ADMIN_PASSWORD> sh scripts/smoke-test.sh
+```
+
+Full production check:
+
+```bash
+EXPECTED_IP=187.77.142.66 ADMIN_USER=admin ADMIN_PASSWORD=<ADMIN_PASSWORD> npm run check:production
+```
+
+## 10. Connect Calendars
+
+Open:
+
+```text
+https://calendar.rongrise.com
+```
+
+Use Basic Auth:
+
+```text
+Username: admin
+Password: value from ADMIN_PASSWORD
+```
+
+Then click:
+
+```text
+Connect Google Calendar
+```
+
+Connect CJ's Gmail first, then connect 22team or shared calendar accounts.
+
+## 11. Cron
+
+Create production cron file:
+
+```bash
+cp deploy/cron.example deploy/cron.production
+```
+
+Edit:
+
+```text
+APP_DIR=/opt/calendar-control-center
+CRON_SECRET=<CRON_SECRET from .env>
+```
+
+Install:
+
+```bash
+crontab deploy/cron.production
+```
+
+## 12. Backup
+
+Manual backup:
+
+```bash
+sh scripts/backup-postgres.sh
+```
+
+Backups are written to:
+
+```text
+backups/
+```
+
+## 13. Known External Blockers
+
+These are not solved by code and must be completed in external systems:
+
+- GitHub repo creation
+- DNS A record for `calendar.rongrise.com`
+- VPS terminal access
+- Google OAuth credentials
+- Gmail App Password
+- First Google Calendar authorization

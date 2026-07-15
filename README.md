@@ -2,6 +2,12 @@
 
 榕耀管理顧問內部使用的 Google Calendar 整合、衝突分析與 Email 通知中控台。
 
+完整部署交接清單請看：
+
+```text
+DEPLOYMENT_HANDOFF.md
+```
+
 ## V1 範圍
 
 - Google Calendar 只讀整合。
