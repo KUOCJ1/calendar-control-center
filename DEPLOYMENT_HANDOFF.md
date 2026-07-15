@@ -254,6 +254,8 @@ Full production check:
 EXPECTED_IP=187.77.142.66 ADMIN_USER=admin ADMIN_PASSWORD=<ADMIN_PASSWORD> npm run check:production
 ```
 
+For local or staging checks, override `DOMAIN` and `BASE_URL`.
+
 Manual sync:
 
 ```bash

@@ -184,6 +184,12 @@ EXPECTED_IP=187.77.142.66 ADMIN_USER=admin ADMIN_PASSWORD=<ADMIN_PASSWORD> npm r
 
 這會檢查 `calendar.rongrise.com` 的 DNS A record、`/api/health`，以及 Basic Auth 後的 `/api/readiness` 和 `/api/sync/runs`。
 
+本機或暫時測試環境也可以指定 `BASE_URL`：
+
+```bash
+DOMAIN=localhost BASE_URL=http://127.0.0.1:4174 ADMIN_USER=admin ADMIN_PASSWORD=<ADMIN_PASSWORD> npm run check:production
+```
+
 ## GitHub CI
 
 建議建立 repo：
