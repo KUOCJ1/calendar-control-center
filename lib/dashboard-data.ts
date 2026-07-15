@@ -1,14 +1,16 @@
 import { databaseConfigured } from "./env";
+import { detectConflicts } from "./conflicts";
 import {
   getStoredCalendars,
   getStoredEvents,
   getStoredGoogleAccounts,
   getStoredMembers,
+  getOpenConflicts,
   getStoredNotificationLogs,
   getStoredNotificationRules
 } from "./repository";
 import { calendars, events, members, notificationLogs, notificationRules } from "./seed";
-import type { CalendarEvent, EventSource, GoogleAccountStatus, Member, NotificationLog, NotificationRule } from "./types";
+import type { CalendarEvent, Conflict, EventSource, GoogleAccountStatus, Member, NotificationLog, NotificationRule } from "./types";
 
 export type DashboardData = {
   mode: "seed-data" | "database";
@@ -16,6 +18,7 @@ export type DashboardData = {
   googleAccounts: GoogleAccountStatus[];
   calendars: EventSource[];
   events: CalendarEvent[];
+  conflicts: Conflict[];
   notificationRules: NotificationRule[];
   notificationLogs: NotificationLog[];
 };
@@ -36,16 +39,18 @@ export async function getDashboardData(): Promise<DashboardData> {
       ],
       calendars,
       events,
+      conflicts: detectConflicts(events),
       notificationRules,
       notificationLogs
     };
   }
 
-  const [dbMembers, dbGoogleAccounts, dbCalendars, dbEvents, dbNotificationRules, dbNotificationLogs] = await Promise.all([
+  const [dbMembers, dbGoogleAccounts, dbCalendars, dbEvents, dbConflicts, dbNotificationRules, dbNotificationLogs] = await Promise.all([
     getStoredMembers(),
     getStoredGoogleAccounts(),
     getStoredCalendars(),
     getStoredEvents(),
+    getOpenConflicts(),
     getStoredNotificationRules(),
     getStoredNotificationLogs()
   ]);
@@ -56,6 +61,7 @@ export async function getDashboardData(): Promise<DashboardData> {
     googleAccounts: dbGoogleAccounts,
     calendars: dbCalendars,
     events: dbEvents,
+    conflicts: dbConflicts,
     notificationRules: dbNotificationRules,
     notificationLogs: dbNotificationLogs
   };

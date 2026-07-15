@@ -234,6 +234,12 @@ Connected Google accounts and calendar sources:
 curl -fsS -u "admin:<ADMIN_PASSWORD>" https://calendar.rongrise.com/api/google/accounts
 ```
 
+Conflict acknowledgement:
+
+```bash
+curl -fsS -u "admin:<ADMIN_PASSWORD>" -X POST https://calendar.rongrise.com/api/conflicts/<CONFLICT_ID>/acknowledge
+```
+
 Readiness:
 
 ```bash

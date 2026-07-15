@@ -297,6 +297,18 @@ export async function getOpenConflicts() {
   );
 }
 
+export async function acknowledgeConflict(id: string) {
+  const rows = await query<{ id: string }>(
+    `UPDATE conflicts
+     SET status = 'acknowledged'
+     WHERE id = $1
+       AND status = 'open'
+     RETURNING id`,
+    [id]
+  );
+  return rows.length > 0;
+}
+
 export async function getStoredNotificationRules() {
   return query<NotificationRule>(
     `SELECT

@@ -1,4 +1,3 @@
-import { detectConflicts } from "@/lib/conflicts";
 import { getDashboardData } from "@/lib/dashboard-data";
 import { buildDailyDigest } from "@/lib/notifications";
 import { getReadinessSummary } from "@/lib/readiness";
@@ -32,8 +31,7 @@ function calendarColor(id: string, calendars: Awaited<ReturnType<typeof getDashb
 }
 
 export default async function Home() {
-  const { calendars, events, googleAccounts, members, notificationLogs, notificationRules } = await getDashboardData();
-  const conflicts = detectConflicts(events);
+  const { calendars, conflicts, events, googleAccounts, members, notificationLogs, notificationRules } = await getDashboardData();
   const digest = buildDailyDigest(events, conflicts);
   const connectedMembers = members.filter((member) => member.connected).length;
   const connectedCalendars = calendars.filter((calendar) => calendar.includedInAnalysis).length;
@@ -177,7 +175,9 @@ export default async function Home() {
                   <h3>{conflict.title}</h3>
                   <p>{conflict.description}</p>
                 </div>
-                <button type="button">標記已知悉</button>
+                <form action={`/api/conflicts/${encodeURIComponent(conflict.id)}/acknowledge`} method="post">
+                  <button type="submit">標記已知悉</button>
+                </form>
               </article>
             ))}
           </div>

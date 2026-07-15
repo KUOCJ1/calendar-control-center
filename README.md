@@ -42,6 +42,7 @@ http://localhost:4174/api/health
 GET  /api/health
 GET  /api/data
 POST /api/sync
+POST /api/conflicts/:id/acknowledge
 GET  /api/google/oauth/start
 GET  /api/google/oauth/callback
 GET  /api/google/accounts
