@@ -161,6 +161,12 @@ REPO_URL=https://github.com/KUOCJ1/calendar-control-center.git sh scripts/deploy
 
 建議建立新的 GitHub repo：`KUOCJ1/calendar-control-center`。不要把 `.env` commit 到 GitHub。`scripts/deploy-vps.sh` 第一次執行會建立 `.env` 並停止；補完 Google/Gmail 後再跑一次，會先執行 `npm run preflight`，檢查通過才會啟動 container。
 
+本機推送可用：
+
+```powershell
+.\scripts\push-github.ps1
+```
+
 部署後檢查：
 
 ```bash

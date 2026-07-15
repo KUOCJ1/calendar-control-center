@@ -26,7 +26,13 @@ Add license: no
 
 Then push from the project folder:
 
-```bash
+```powershell
+.\scripts\push-github.ps1
+```
+
+Manual fallback:
+
+```powershell
 git remote add origin https://github.com/KUOCJ1/calendar-control-center.git
 git push -u origin main
 ```
@@ -67,17 +73,25 @@ Before deployment this will fail on `/api/health`, but DNS should resolve to `18
 
 ## 4. VPS Preparation
 
-On the VPS, install:
+On an Ubuntu VPS, install Git, Docker, Docker Compose v2, and open firewall ports:
 
-- Git
-- Docker
-- Docker Compose v2
+```bash
+sudo sh scripts/vps-bootstrap-ubuntu.sh
+```
 
-Open firewall ports:
+The script opens:
 
 ```text
+OpenSSH
 80/tcp
 443/tcp
+```
+
+If the project is not on the VPS yet, install these manually first:
+
+```bash
+sudo apt-get update
+sudo apt-get install -y git ca-certificates curl
 ```
 
 Clone the repo:
