@@ -228,6 +228,12 @@ Health:
 curl -fsS https://calendar.rongrise.com/api/health
 ```
 
+Connected Google accounts and calendar sources:
+
+```bash
+curl -fsS -u "admin:<ADMIN_PASSWORD>" https://calendar.rongrise.com/api/google/accounts
+```
+
 Readiness:
 
 ```bash

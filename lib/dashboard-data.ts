@@ -2,16 +2,18 @@ import { databaseConfigured } from "./env";
 import {
   getStoredCalendars,
   getStoredEvents,
+  getStoredGoogleAccounts,
   getStoredMembers,
   getStoredNotificationLogs,
   getStoredNotificationRules
 } from "./repository";
 import { calendars, events, members, notificationLogs, notificationRules } from "./seed";
-import type { CalendarEvent, EventSource, Member, NotificationLog, NotificationRule } from "./types";
+import type { CalendarEvent, EventSource, GoogleAccountStatus, Member, NotificationLog, NotificationRule } from "./types";
 
 export type DashboardData = {
   mode: "seed-data" | "database";
   members: Member[];
+  googleAccounts: GoogleAccountStatus[];
   calendars: EventSource[];
   events: CalendarEvent[];
   notificationRules: NotificationRule[];
@@ -23,6 +25,15 @@ export async function getDashboardData(): Promise<DashboardData> {
     return {
       mode: "seed-data",
       members,
+      googleAccounts: [
+        {
+          id: "gacct-seed-cj",
+          email: "cj@rongrise.com",
+          tokenStatus: "authorized",
+          lastSyncAt: "2026-07-15T05:52:00.000Z",
+          calendarCount: calendars.length
+        }
+      ],
       calendars,
       events,
       notificationRules,
@@ -30,8 +41,9 @@ export async function getDashboardData(): Promise<DashboardData> {
     };
   }
 
-  const [dbMembers, dbCalendars, dbEvents, dbNotificationRules, dbNotificationLogs] = await Promise.all([
+  const [dbMembers, dbGoogleAccounts, dbCalendars, dbEvents, dbNotificationRules, dbNotificationLogs] = await Promise.all([
     getStoredMembers(),
+    getStoredGoogleAccounts(),
     getStoredCalendars(),
     getStoredEvents(),
     getStoredNotificationRules(),
@@ -41,6 +53,7 @@ export async function getDashboardData(): Promise<DashboardData> {
   return {
     mode: "database",
     members: dbMembers,
+    googleAccounts: dbGoogleAccounts,
     calendars: dbCalendars,
     events: dbEvents,
     notificationRules: dbNotificationRules,

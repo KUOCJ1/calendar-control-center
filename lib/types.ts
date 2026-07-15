@@ -48,6 +48,14 @@ export type Member = {
   lastSyncAt?: string;
 };
 
+export type GoogleAccountStatus = {
+  id: string;
+  email: string;
+  tokenStatus: "authorized" | "missing_refresh_token" | "revoked" | "error";
+  lastSyncAt?: string;
+  calendarCount: number;
+};
+
 export type NotificationRule = {
   id: string;
   name: string;

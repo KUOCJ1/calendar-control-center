@@ -32,10 +32,11 @@ function calendarColor(id: string, calendars: Awaited<ReturnType<typeof getDashb
 }
 
 export default async function Home() {
-  const { calendars, events, members, notificationLogs, notificationRules } = await getDashboardData();
+  const { calendars, events, googleAccounts, members, notificationLogs, notificationRules } = await getDashboardData();
   const conflicts = detectConflicts(events);
   const digest = buildDailyDigest(events, conflicts);
   const connectedMembers = members.filter((member) => member.connected).length;
+  const connectedCalendars = calendars.filter((calendar) => calendar.includedInAnalysis).length;
   const openConflicts = conflicts.filter((conflict) => conflict.status === "open").length;
   const readiness = getReadinessSummary();
 
@@ -83,9 +84,9 @@ export default async function Home() {
             <p>Google Calendar 授權狀態</p>
           </article>
           <article>
-            <span>本週行程</span>
-            <strong>{events.length}</strong>
-            <p>已納入分析的事件</p>
+            <span>Calendar 來源</span>
+            <strong>{connectedCalendars}</strong>
+            <p>{googleAccounts.length} 個 Google 帳號</p>
           </article>
           <article className={openConflicts > 0 ? "danger" : ""}>
             <span>開放衝突</span>
@@ -211,6 +212,28 @@ export default async function Home() {
               </div>
             </div>
             <div className="settings-list">
+              {googleAccounts.map((account) => (
+                <div className="setting-row" key={account.id}>
+                  <div>
+                    <strong>{account.email}</strong>
+                    <span>{account.calendarCount} 個 calendar · {account.lastSyncAt ? `上次同步 ${formatDay(account.lastSyncAt)} ${formatTime(account.lastSyncAt)}` : "尚未同步"}</span>
+                  </div>
+                  <span className={account.tokenStatus === "authorized" ? "status good" : "status warn"}>
+                    {account.tokenStatus === "authorized" ? "已授權" : account.tokenStatus}
+                  </span>
+                </div>
+              ))}
+              {calendars.map((calendar) => (
+                <div className="setting-row" key={calendar.id}>
+                  <div>
+                    <strong>{calendar.name}</strong>
+                    <span>{calendar.accountEmail} · {calendar.kind}</span>
+                  </div>
+                  <span className={calendar.includedInAnalysis ? "status good" : "status warn"}>
+                    {calendar.includedInAnalysis ? "納入分析" : "未納入"}
+                  </span>
+                </div>
+              ))}
               {members.map((member) => (
                 <div className="setting-row" key={member.id}>
                   <div>

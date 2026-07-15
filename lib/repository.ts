@@ -1,7 +1,15 @@
 import { createHash, randomUUID } from "node:crypto";
 import { decryptSecret } from "./crypto";
 import { query } from "./db";
-import type { CalendarEvent, Conflict, EventSource, Member, NotificationLog, NotificationRule } from "./types";
+import type {
+  CalendarEvent,
+  Conflict,
+  EventSource,
+  GoogleAccountStatus,
+  Member,
+  NotificationLog,
+  NotificationRule
+} from "./types";
 
 function stableId(prefix: string, value: string) {
   return `${prefix}-${createHash("sha256").update(value.toLowerCase()).digest("hex").slice(0, 16)}`;
@@ -234,6 +242,21 @@ export async function getStoredCalendars() {
      FROM calendars
      JOIN google_accounts ON google_accounts.id = calendars.google_account_id
      ORDER BY calendars.created_at`
+  );
+}
+
+export async function getStoredGoogleAccounts() {
+  return query<GoogleAccountStatus>(
+    `SELECT
+      google_accounts.id,
+      google_accounts.email,
+      google_accounts.token_status AS "tokenStatus",
+      google_accounts.last_sync_at::text AS "lastSyncAt",
+      COUNT(calendars.id)::int AS "calendarCount"
+     FROM google_accounts
+     LEFT JOIN calendars ON calendars.google_account_id = google_accounts.id
+     GROUP BY google_accounts.id, google_accounts.email, google_accounts.token_status, google_accounts.last_sync_at, google_accounts.created_at
+     ORDER BY google_accounts.created_at`
   );
 }
 

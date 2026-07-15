@@ -44,6 +44,7 @@ GET  /api/data
 POST /api/sync
 GET  /api/google/oauth/start
 GET  /api/google/oauth/callback
+GET  /api/google/accounts
 GET  /api/google/calendars
 POST /api/notifications/test
 POST /api/jobs/daily-digest
