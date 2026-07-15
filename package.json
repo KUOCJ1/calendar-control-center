@@ -1,0 +1,36 @@
+{
+  "name": "calendar-control-center",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Internal calendar integration, conflict analysis, and email notification center for Rong Rise.",
+  "scripts": {
+    "dev": "next dev -H 0.0.0.0 -p 4174",
+    "build": "next build",
+    "start": "next start -H 0.0.0.0 -p 4174",
+    "check": "next lint && next build",
+    "typecheck": "tsc --noEmit",
+    "init:env": "node scripts/init-env.mjs",
+    "preflight": "node scripts/preflight.mjs",
+    "check:production": "node scripts/production-check.mjs"
+  },
+  "dependencies": {
+    "@types/nodemailer": "^6.4.17",
+    "bullmq": "^5.64.1",
+    "googleapis": "^173.0.0",
+    "ioredis": "^5.8.2",
+    "next": "^16.0.8",
+    "nodemailer": "^9.0.3",
+    "pg": "^8.16.3",
+    "react": "^19.2.1",
+    "react-dom": "^19.2.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.2",
+    "@types/pg": "^8.15.6",
+    "@types/react": "^19.2.7",
+    "@types/react-dom": "^19.2.3",
+    "eslint": "^9.39.1",
+    "eslint-config-next": "^16.0.8",
+    "typescript": "^5.9.3"
+  }
+}

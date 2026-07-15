@@ -1,0 +1,10 @@
+calendar.rongrise.com {
+  encode zstd gzip
+  reverse_proxy calendar-web:4174
+
+  header {
+    X-Content-Type-Options nosniff
+    Referrer-Policy same-origin
+    X-Frame-Options DENY
+  }
+}

@@ -1,0 +1,15 @@
+.next
+node_modules
+.env
+.env.*
+!.env.example
+!deploy/env.production.example
+.env.local
+coverage
+dist
+*.log
+*.png
+*.tsbuildinfo
+backups
+postgres-data
+redis-data

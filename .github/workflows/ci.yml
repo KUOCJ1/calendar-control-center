@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Create CI preflight env
+        run: |
+          cat > "$RUNNER_TEMP/preflight.env" <<'ENV'
+          APP_URL=https://calendar.rongrise.com
+          APP_PORT=4174
+          ADMIN_USER=admin
+          ADMIN_PASSWORD=0123456789abcdef0123456789abcdef
+          CRON_SECRET=0123456789abcdef0123456789abcdef
+          DATABASE_URL=postgresql://calendar:0123456789abcdef0123456789abcdef@calendar-postgres:5432/calendar_control
+          REDIS_URL=redis://calendar-redis:6379
+          POSTGRES_DB=calendar_control
+          POSTGRES_USER=calendar
+          POSTGRES_PASSWORD=0123456789abcdef0123456789abcdef
+          GOOGLE_CLIENT_ID=fake-google-client-id.apps.googleusercontent.com
+          GOOGLE_CLIENT_SECRET=0123456789abcdef0123456789abcdef
+          GOOGLE_REDIRECT_URI=https://calendar.rongrise.com/api/google/oauth/callback
+          GOOGLE_SCOPES=openid email profile https://www.googleapis.com/auth/calendar.readonly
+          TOKEN_ENCRYPTION_KEY=0123456789abcdef0123456789abcdef
+          SMTP_HOST=smtp.gmail.com
+          SMTP_PORT=587
+          SMTP_SECURE=false
+          SMTP_USER=calendar@example.com
+          SMTP_APP_PASSWORD=0123456789abcdef
+          SMTP_FROM="Calendar Control Center <calendar@example.com>"
+          ENV
+
+      - name: Run preflight
+        run: npm run preflight -- "$RUNNER_TEMP/preflight.env"
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build
+        run: npm run build
+
+      - name: Validate docker compose
+        run: docker compose config
+
+      - name: Audit high severity vulnerabilities
+        run: npm audit --audit-level=high
