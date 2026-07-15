@@ -191,6 +191,10 @@ button.ghost {
   gap: 10px;
 }
 
+.topbar-actions form {
+  margin: 0;
+}
+
 .metrics,
 .grid-two {
   display: grid;

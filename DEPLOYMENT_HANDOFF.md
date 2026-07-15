@@ -252,6 +252,12 @@ Full production check:
 EXPECTED_IP=187.77.142.66 ADMIN_USER=admin ADMIN_PASSWORD=<ADMIN_PASSWORD> npm run check:production
 ```
 
+Manual sync:
+
+```bash
+curl -fsS -u "admin:<ADMIN_PASSWORD>" -X POST https://calendar.rongrise.com/api/sync
+```
+
 ## 10. Connect Calendars
 
 Open:

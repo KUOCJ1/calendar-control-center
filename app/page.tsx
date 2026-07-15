@@ -71,6 +71,9 @@ export default async function Home() {
           </div>
           <div className="topbar-actions">
             <a className="button-link" href="/api/google/oauth/start">連接 Google Calendar</a>
+            <form action="/api/sync" method="post">
+              <button type="submit">立即同步</button>
+            </form>
             <a className="button-link ghost" href="/api/readiness">查看 readiness</a>
           </div>
         </header>
