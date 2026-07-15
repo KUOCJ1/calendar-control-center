@@ -348,6 +348,15 @@ button.ghost {
   white-space: pre-wrap;
 }
 
+.empty-state {
+  background: #f8fafc;
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 13px;
+  padding: 14px;
+}
+
 .conflict {
   align-items: center;
   border: 1px solid var(--line);

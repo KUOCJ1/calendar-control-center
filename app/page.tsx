@@ -41,8 +41,17 @@ function tokenStatusLabel(status: Awaited<ReturnType<typeof getDashboardData>>["
   return labels[status] || status;
 }
 
+function syncStatusLabel(status: Awaited<ReturnType<typeof getDashboardData>>["syncRuns"][number]["status"]) {
+  const labels = {
+    running: "執行中",
+    succeeded: "成功",
+    failed: "失敗"
+  };
+  return labels[status] || status;
+}
+
 export default async function Home() {
-  const { calendars, conflicts, events, googleAccounts, members, notificationLogs, notificationRules } = await getDashboardData();
+  const { calendars, conflicts, events, googleAccounts, members, notificationLogs, notificationRules, syncRuns } = await getDashboardData();
   const digest = buildDailyDigest(events, conflicts);
   const connectedMembers = members.filter((member) => member.connected).length;
   const connectedCalendars = calendars.filter((calendar) => calendar.includedInAnalysis).length;
@@ -261,6 +270,35 @@ export default async function Home() {
               ))}
             </div>
           </article>
+        </section>
+
+        <section className="panel">
+          <div className="panel-heading">
+            <div>
+              <h2>同步紀錄</h2>
+              <p>保留最近 Google Calendar 同步結果，方便追蹤成功、失敗與權限問題。</p>
+            </div>
+          </div>
+          <div className="log-table">
+            {syncRuns.length > 0 ? (
+              syncRuns.map((run) => (
+                <div className="log-row" key={run.id}>
+                  <strong>{run.accountEmail || run.googleAccountId || "system"}</strong>
+                  <span>
+                    {run.finishedAt
+                      ? `${formatDay(run.finishedAt)} ${formatTime(run.finishedAt)}`
+                      : `${formatDay(run.startedAt)} ${formatTime(run.startedAt)}`}
+                  </span>
+                  <span>{run.message || "No message"}</span>
+                  <span className={`status ${run.status === "succeeded" ? "good" : "warn"}`}>
+                    {syncStatusLabel(run.status)}
+                  </span>
+                </div>
+              ))
+            ) : (
+              <div className="empty-state">尚無同步紀錄。完成第一次 Google 授權並執行同步後會出現在這裡。</div>
+            )}
+          </div>
         </section>
 
         <section className="panel">

@@ -71,3 +71,13 @@ export type NotificationLog = {
   status: "sent" | "queued" | "failed";
   createdAt: string;
 };
+
+export type SyncRun = {
+  id: string;
+  googleAccountId?: string;
+  accountEmail?: string;
+  startedAt: string;
+  finishedAt?: string;
+  status: "running" | "succeeded" | "failed";
+  message?: string;
+};

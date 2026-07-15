@@ -258,6 +258,12 @@ Manual sync:
 curl -fsS -u "admin:<ADMIN_PASSWORD>" -X POST https://calendar.rongrise.com/api/sync
 ```
 
+Recent sync runs:
+
+```bash
+curl -fsS -u "admin:<ADMIN_PASSWORD>" https://calendar.rongrise.com/api/sync/runs
+```
+
 ## 10. Connect Calendars
 
 Open:

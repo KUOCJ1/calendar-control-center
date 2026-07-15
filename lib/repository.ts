@@ -8,7 +8,8 @@ import type {
   GoogleAccountStatus,
   Member,
   NotificationLog,
-  NotificationRule
+  NotificationRule,
+  SyncRun
 } from "./types";
 
 function stableId(prefix: string, value: string) {
@@ -194,6 +195,24 @@ export async function recordSyncRun(input: {
     [id, input.googleAccountId || null, input.status, input.message]
   );
   return id;
+}
+
+export async function getRecentSyncRuns(limit = 20) {
+  return query<SyncRun>(
+    `SELECT
+      sync_runs.id,
+      sync_runs.google_account_id AS "googleAccountId",
+      google_accounts.email AS "accountEmail",
+      sync_runs.started_at::text AS "startedAt",
+      sync_runs.finished_at::text AS "finishedAt",
+      sync_runs.status,
+      sync_runs.message
+     FROM sync_runs
+     LEFT JOIN google_accounts ON google_accounts.id = sync_runs.google_account_id
+     ORDER BY sync_runs.started_at DESC
+     LIMIT $1`,
+    [limit]
+  );
 }
 
 export async function markGoogleAccountSynced(accountId: string) {
