@@ -167,6 +167,12 @@ REPO_URL=https://github.com/KUOCJ1/calendar-control-center.git sh scripts/deploy
 .\scripts\push-github.ps1
 ```
 
+如果 GitHub repo 還沒建好，也可以先打包乾淨 zip 上傳 VPS：
+
+```powershell
+.\scripts\package-release.ps1
+```
+
 部署後檢查：
 
 ```bash

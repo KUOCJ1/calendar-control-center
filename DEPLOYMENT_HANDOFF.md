@@ -52,6 +52,31 @@ The workflow should pass:
 - docker compose config
 - npm audit --audit-level=high
 
+## 2A. No-GitHub Fallback: Release Zip
+
+If the GitHub repo is not ready yet, create a clean zip package from committed files:
+
+```powershell
+.\scripts\package-release.ps1
+```
+
+This creates:
+
+```text
+release/calendar-control-center-<commit>.zip
+```
+
+Upload the zip to the VPS, then unpack it:
+
+```bash
+mkdir -p /opt
+cd /opt
+unzip calendar-control-center-<commit>.zip
+cd calendar-control-center
+```
+
+Continue from section 5.
+
 ## 3. DNS
 
 Create or update this DNS record:
@@ -102,6 +127,8 @@ cd /opt
 git clone https://github.com/KUOCJ1/calendar-control-center.git
 cd calendar-control-center
 ```
+
+If using the release zip fallback, skip cloning and use the unpacked `/opt/calendar-control-center` folder.
 
 ## 5. Create Production Env
 
